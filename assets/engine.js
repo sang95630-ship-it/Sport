@@ -31,17 +31,25 @@ ${t.quiz?`<section id="${t.id}-quiz"><div class="in"><header class="ch">${h2(t.q
 const want=()=>{if(still.matches)return false;try{return localStorage.getItem('autoplay')!=='0'}catch{return true}};
 const ICO={play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',again:'<path d="M12 5a7 7 0 1 0 7 7h-2.4A4.6 4.6 0 1 1 12 7.4V11l5-4.4L12 2z"/>'};
 let VW=[],live=null,last=0,auto=want(),links=[],navIn=null,prog=null,cur='',onAuto=[],undo=[];
+// 自動播放時：播完停留 HOLD 秒，用 FADE 秒淡出，再由頭播放並淡入
+const HOLD=2.5,FADE=1.1,IN=.4;
 function player(el,S,id,lb,intro){
- const v={id,el,i:-1,p:0,on:false};
+ const v={id,el,i:-1,p:0,on:false,end:0,dim:1};
  el.innerHTML=`<div class="pin"><div class="stage"><svg viewBox="0 0 400 300" role="img"></svg><div class="bar"><button type="button" class="go" id="${id}-play"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button><input type="range" id="${id}-seek" min="0" max="1000" value="0">${intro?'':'<span class="n"></span>'}</div></div></div>`+(intro?'':`<ol class="steps">${S.map((s,i)=>`<li id="${id}-${i+1}"><div><em class="${s.tag}">${lb[s.tag]}</em><h3>${s.h}</h3><p>${s.text}</p>${s.alt?`<p class="alt2"><em class="${s.alt[0]}">${lb[s.alt[0]]}</em> ${s.alt[1]}</p>`:''}</div></li>`).join('')}</ol>`);
  const svg=el.querySelector('.stage>svg'),go=el.querySelector('.go'),sk=el.querySelector('input'),n=el.querySelector('.n');
  v.steps=[...el.querySelectorAll('.steps>li')];v.pin=el.querySelector('.pin');
  v.draw=()=>{svg.innerHTML=S[v.i].art(v.p);sk.value=Math.round(v.p*1000);sk.setAttribute('aria-valuetext',Math.round(v.p*100)+'%');sk.style.setProperty('--v',v.p*100+'%')};
  v.ui=()=>{const m=v.on?['pause','暫停']:v.p>=1?['again','重播']:['play',still.matches?'顯示結果':'播放'];go.firstChild.innerHTML=ICO[m[0]];go.dataset.s=m[1];go.setAttribute('aria-label',m[1]+'：'+S[v.i].name);sk.setAttribute('aria-label','動畫進度：'+S[v.i].name)};
- v.stop=()=>{v.on=false;if(live===v)live=null;v.ui()};
+ v.fade=o=>{if(o!==v.dim){v.dim=o;svg.style.opacity=o===1?'':o.toFixed(3)}};
+ v.stop=()=>{v.on=false;v.end=0;v.fade(1);if(live===v)live=null;v.ui()};
  v.play=()=>{if(still.matches){v.p=1;v.draw();v.stop();return}if(live&&live!==v)live.stop();if(v.p>=1)v.p=0;v.on=true;live=v;last=0;v.ui();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
  v.set=i=>{if(v.on)v.stop();v.i=i;v.p=0;v.held=false;svg.setAttribute('aria-label',S[i].name+'。'+S[i].text);if(n)n.textContent=(i+1)+' / '+S.length;v.steps.forEach((s,j)=>s.classList.toggle('on',j===i));if(still.matches)v.p=1;v.draw();v.ui()};
- v.step=dt=>{v.p=Math.min(1,v.p+dt/S[v.i].sec);v.draw();if(v.p>=1)v.stop()};
+ v.step=dt=>{
+  if(v.p<1){v.p=Math.min(1,v.p+dt/S[v.i].sec);v.draw();if(v.dim<1)v.fade(Math.min(1,v.dim+dt/IN));if(v.p>=1&&!auto)v.stop();return}
+  if(!auto){v.stop();return}
+  v.end+=dt;const x=Math.min(1,Math.max(0,(v.end-HOLD)/FADE));v.fade(1-x*x*(3-2*x));
+  if(x>=1){v.end=0;v.p=0;v.draw()}
+ };
  go.onclick=()=>{if(v.on){v.held=true;v.stop()}else{v.held=false;v.play()}};
  sk.oninput=()=>{const x=sk.value/1000;v.held=true;v.stop();v.p=x;v.draw();v.ui()};
  v.set(0);VW.push(v);
@@ -59,7 +67,7 @@ function sync(){
   if(!onScreen(v)){if(v.on)v.stop();continue}
   let i=0;v.steps.forEach((s,j)=>{if(s.firstElementChild.getBoundingClientRect().top<=line)i=j});
   if(i!==v.i)v.set(i);
-  if(auto&&!still.matches&&!v.on&&!v.held&&v.p<1&&(!live||live===v||!onScreen(live)))v.play();
+  if(auto&&!still.matches&&!v.on&&!v.held&&(!live||live===v||!onScreen(live)))v.play();
  }
  prog.style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-H))})`;
  let c='';for(const a of links)if($(a.hash.slice(1)).getBoundingClientRect().top<=H*.4)c=a.hash;
@@ -67,6 +75,10 @@ function sync(){
 }
 let q=0;const ask=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;sync()})}};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
+// 回到頂部
+const up=$('totop'),upUi=()=>up.classList.toggle('on',scrollY>innerHeight*.6);
+addEventListener('scroll',upUi,{passive:true});upUi();
+up.onclick=()=>{scrollTo({top:0,behavior:still.matches?'auto':'smooth'});view.querySelector('h1')?.focus({preventScroll:true})};
 const swUi=()=>{const s=$('auto');if(s){s.setAttribute('aria-checked',auto);s.disabled=still.matches;s.firstChild.data=still.matches?'已減少動態':'自動播放'}};
 function setAuto(on){auto=on;if(live){live.held=!on;live.stop()}if(on)VW.forEach(v=>v.held=false);swUi();onAuto.forEach(f=>f());sync()}
 still.addEventListener('change',()=>{setAuto(want());VW.forEach(v=>v.set(v.i));sync()});

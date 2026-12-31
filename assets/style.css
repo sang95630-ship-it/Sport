@@ -155,3 +155,9 @@ h1:focus{outline:none}
 /* 分子查閱 */
 .who{margin:clamp(56px,9vh,96px) 0 28px}.who h3{font-size:clamp(28px,4vw,40px);margin-bottom:20px}.who .lead{margin:26px 0 0;text-align:start}.who .lead b{color:var(--ink);margin-inline-start:.4em}
 .who .cols{margin:22px 0 0}.who .cols>div{padding:22px 24px}.who .cols h3{font-size:22px;margin:0 0 6px}.who .cols p{font-size:17px;color:var(--ink)}.who .off,.who .off p{color:var(--soft)!important}
+
+/* 回到頂部 */
+#totop{position:fixed;z-index:6;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:light-dark(#ffffffe0,#2c2c2ee0);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 4px 16px #0000002e;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s}
+#totop.on{opacity:1;visibility:visible;transform:none}
+#totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media print{#totop{display:none}}
