@@ -2,7 +2,7 @@
 {
 const $=i=>document.getElementById(i),view=$('view'),tabs=$('tabs'),P=Notes.parts;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const LABELS={v:'影片說法',f:'核實結果',chk:'影片說得準嗎？'};
+const LABELS={v:'概念講解',f:'核實結果',c:'常見說法',chk:'常見說法準不準？'};
 const data={},loading={};
 Notes.topic=t=>{data[t.id]=t};
 
@@ -16,7 +16,7 @@ const load=id=>data[id]?Promise.resolve():loading[id]??=new Promise((ok,no)=>{
 const h2=a=>`<h2>${a.map(x=>`<span>${x}</span>`).join('')}</h2>`;
 const chk=(c,lb)=>{if(!c?.length)return'';
  const n=new Map();c.forEach(x=>n.set(x[1],(n.get(x[1])||0)+1));
- return`<details class="chk"><summary><span><b>${lb.chk}</b><small>核對 ${c.length} 個說法：${[...n].map(x=>x.join(' ')).join('、')}</small></span></summary><div class="ck">${c.map(x=>`<div><p><b>${lb.v}</b>${x[0]}</p><p><b>${lb.f}<span class="tag ${x[2]}">${x[1]}</span></b>${x[3]}</p></div>`).join('')}</div></details>`};
+ return`<details class="chk"><summary><span><b>${lb.chk}</b><small>核對 ${c.length} 個說法：${[...n].map(x=>x.join(' ')).join('、')}</small></span></summary><div class="ck">${c.map(x=>`<div><p><b>${lb.c}</b>${x[0]}</p><p><b>${lb.f}<span class="tag ${x[2]}">${x[1]}</span></b>${x[3]}</p></div>`).join('')}</div></details>`};
 const chapter=(t,c,lb)=>{
  const after=(c.note?`<p class="note">${c.note}</p>`:'')+chk(c.claims,lb);
  return`<section id="${t.id}-${c.id}"${c.cls?` class="${c.cls}"`:''}><div class="in"><header class="ch">${c.chip?`<div class="chip">${c.chip}</div>`:''}${h2(c.h2)}${c.lead?`<p class="lead">${c.lead}</p>`:''}${c.at?`<small>${c.at}</small>`:''}</header>

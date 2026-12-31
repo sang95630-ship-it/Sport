@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:600}
 .cy{color:var(--cy)}.cr{color:var(--cr)}.cb{color:var(--cb)}
 em{font-style:normal;font-size:13px;font-weight:600;display:inline-block}
-em.v{color:var(--soft)}em.f{color:var(--blue)}
+em.v,em.c{color:var(--soft)}em.f{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 導覽列 */
@@ -141,3 +141,13 @@ h1:focus{outline:none}
 @media(min-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1020px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tabs .lk{gap:6px}.tabs a{padding:8px 12px;font-size:15px}.tabs small{margin-left:4px}}
+
+/* 計算器 */
+.calc{background:var(--pane);border-radius:28px;padding:28px 26px;margin-top:36px;display:grid;gap:24px}
+.calc form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.calc label{font-size:15px;color:var(--soft)}
+.calc input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+.calc output{display:block}.calc output b{display:block;font-size:clamp(40px,8vw,72px);line-height:1.1;font-variant-numeric:tabular-nums}
+.calc output p{font-size:17px;margin-top:10px}.calc output p.warn{color:var(--cr);font-weight:600}
+.gloss{display:grid;gap:0 28px;margin:20px 0 0}.gloss div{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:14px}.gloss dt{flex:0 0 46%;font-weight:600;overflow-wrap:anywhere}.gloss dd{margin:0;color:var(--soft)}
+@media(min-width:760px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
