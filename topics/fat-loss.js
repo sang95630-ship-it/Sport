@@ -176,8 +176,7 @@ chapters:[
 
 {id:'plan',nav:'我的一星期',chip:'你的帳簿',h2:['排好你的','一星期'],cls:'finish',
  lead:'輸入資料，便會得出一星期的安排，以及各種運動的消耗。資料只在你的瀏覽器內計算，不會傳送或儲存。',
- html:`<style>#fat-loss-plan select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
-#fat-loss-plan .wk,#fat-loss-plan .rk{list-style:none;margin:22px 0;padding:0}
+ html:`<style>#fat-loss-plan .wk,#fat-loss-plan .rk{list-style:none;margin:22px 0;padding:0}
 #fat-loss-plan .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 #fat-loss-plan .wk li{background:var(--bg);border-radius:14px;padding:12px 10px;min-height:104px;font-size:15px}
 #fat-loss-plan .wk b{font-size:17px;margin-bottom:4px}#fat-loss-plan .wk span{display:block;font-weight:600;line-height:1.4}#fat-loss-plan .wk .off,#fat-loss-plan .wk .off span{color:var(--soft);font-weight:400}

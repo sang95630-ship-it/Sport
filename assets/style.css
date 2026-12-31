@@ -161,3 +161,4 @@ h1:focus{outline:none}
 #totop.on{opacity:1;visibility:visible;transform:none}
 #totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media print{#totop{display:none}}
+.calc select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
