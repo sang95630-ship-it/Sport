@@ -1,6 +1,6 @@
 // 主題：三大供能系統。欄位說明見 topics/template.js
 (()=>{
-const {f2,L,cl,k,bk,sin,cos,PI,abs,arr,INK,SO,TY,TR,TB,AY,AR,AB,ED,u,G,R,C,E,S,F,T,shd,glow,ring,flow,arrow,badge,pill,cell,bat,mini,zap,dock,hand,muscle,mito,ball,H,Ox,water,co2,mol,gear,belt,plant,truck,road,liquid,tube,sponge,runner,press,tick6}=Notes.parts;
+const {f2,L,cl,k,bk,sin,cos,PI,abs,arr,INK,SO,TY,TR,TB,AY,AR,AB,ED,u,G,R,C,E,S,F,T,shd,glow,ring,flow,arrow,badge,pill,cell,bat,mini,zap,dock,hand,muscle,mito,ball,H,Ox,water,co2,mol,gear,belt,plant,truck,road,liquid,tube,sponge,runner,press,tick6}=Notes.parts,LNK='var(--ln)';
 // ===== 動畫：f(p)，p 由 0 到 1，輸出 400×300 的 SVG 內容 =====
 const ART={
 atp:[
@@ -81,6 +81,38 @@ p=>{const t=k(p,.02,.2),on=k(p,.2,.28),b=k(p,.26,.94)*9.2,end=1-k(p,.94,1),ph=p*
 p=>S('M30 246H374','var(--ln)',3)+[[5,'5 秒'],[25,'30 秒'],[50,'79 秒'],[62,'2 分鐘'],[81,'5 分鐘']].map((d,i)=>{const q=k(p,.04+i*.16,.24+i*.16),x=36+i*69,h=176*d[0]/100*q;return`<clipPath id="c${i}"><rect x="${x}" y="66" width="54" height="176" rx="14"/></clipPath>`+shd(x+27,247,28)+`<g clip-path="url(#c${i})" opacity="${f2(L(.4,1,q))}">${R(x,66,54,176,0,u('gR'))+R(x,242-h,54,h+1,0,u('gB'))+S(`M${x} ${f2(242-h)}H${x+54}`,'#fff',1.6,q*.6)+R(x+6,72,8,164,4,'#fff',.26)}</g>`+T(x+29,h<30?242-h-9:242-h/2+6,d[0]+'%',{o:k(q,.8,1),z:18,c:'#fff',on:1})+T(x+27,268,d[1],{o:L(.5,1,q),z:15})}).join('')+ball(44,36,8,'B')+T(58,42,'有氧',{a:'start',c:TB})+ball(118,36,8,'R')+T(132,42,'無氧',{a:'start',c:TR})+T(374,42,'累計平均',{a:'end',c:SO,z:14}),
 p=>{const q=p*4.7,n=[0,1,2].map(i=>k(q,i*1.3+.2,i*1.3+1.1)),d=n.filter(v=>v>.98).length,e=1-k(p,.93,1);return R(14,24,174,116,22,u('shell'),.75,`stroke="${ED}"`)+R(212,24,174,116,22,u('shell'),.75,`stroke="${ED}"`)+T(101,50,'補充底座',{c:TY,z:18})+T(299,50,'清走氫',{c:TB,z:18})+[0,1,2].map(i=>dock(51+i*50,108,n[i]>.98?1:0,1)).join('')+[0,1,2].map(i=>H(249+i*50,96,1-n[i],1.05)+water(249+i*50,92,.95*L(.6,1,n[i]),n[i])+T(249+i*50,128,'水',{c:TB,z:15,o:n[i]})).join('')
  +[0,1,2].map(i=>n[i]>0&&n[i]<.98?glow(L(130,51+i*50,n[i]),L(190,95,n[i]),30,'y')+zap(L(130,51+i*50,n[i]),L(190,95,n[i]),L(.5,1,n[i])):'').join('')+flow(178,182,282,146,p*8,'b',5,e)+mito(146,216,1.2,p*7)+T(146,286,'有氧能力',{c:TB,z:18})+T(308,222,d>2?'下一組可以開始':'組間休息中',{z:17,c:d>2?TY:INK})}],
+shared:[
+p=>{const X=[13,141,269],a=[k(p,.03,.1),k(p,.34,.41),k(p,.64,.71)],q=k(p,.1,.28);
+ return X.map((x,i)=>R(x,40,118,184,20,u('shell'),L(.45,1,a[i]),`stroke="${ED}"`)+T(x+59,68,['磷酸原','糖酵解','有氧'][i],{z:19,c:[TY,TR,TB][i],o:L(.4,1,a[i])})+T(x+59,208,['用掉','積聚','推動發電'][i],{z:19,o:a[i]})).join('')
+ +dock(72,166,q,1.25)+(q<.98?H(72,L(96,140,q),1-k(q,.75,1)):'')
+ +G(200,104,1,gear(-14,-2,20,p*20,'R')+gear(19,7,13,-p*30+.25,'R',8),L(.45,1,a[1]))+arr(5,i=>{const v=k(p,.4+i*.04,.48+i*.04);return H(158+i*21,L(112,168-(i%2)*18,v)+sin(p*30+i)*1.5*(p<1),v,.72)})
+ +G(0,0,1,R(276,132,104,12,3,u('gB'),.5)+R(276,150,104,12,3,u('gB'),.5)+gear(328,147,17,p*16*a[2],'B',8)+arr(5,i=>{const t=(p*4+i/5+.1)%1;return H(328+(i-2)*4,L(88,184,t),sin(t*PI),.6)}),L(.35,1,a[2]))
+ +T(200,26,'同一種 H⁺',{z:19})+T(200,256,'三個系統，三種遭遇',{z:20,o:k(p,.84,.94)})+T(200,282,'剛開始：偏鹼　太吃力：變酸　跟得上：不積聚',{z:14.5,c:SO,o:k(p,.88,.97)})},
+p=>{const a=k(p,.06,.36),b=k(p,.5,.72);
+ return R(13,40,183,190,22,u('shell'),1,`stroke="${ED}"`)+R(204,40,183,190,22,u('shell'),L(.5,1,b),`stroke="${ED}"`)+T(104,70,'車上的氫',{z:20,c:TB})+T(296,70,'游離的 H⁺',{z:20,c:TR,o:L(.4,1,b)})
+ +truck(104,164,0,1,a>.95?'NADH 載氫車':'NAD⁺ 空車',a>.95?TB:INK)+(p>.03?G(L(40,81,a),L(96,144,a)-20*sin(a*PI),1,ball(0,0,14,'N','H',1,16)+ball(17,-12,8,'B','e⁻',1,9)+ball(-15,-13,8,'B','e⁻',1,9)):'')
+ +arr(6,i=>{const x=236+i%3*60,y=112+Math.floor(i/3)*46;return H(x+sin(p*24+i*2)*5*(p<1),y+cos(p*20+i)*4*(p<1),k(p,.5+i*.03,.6+i*.03))})+T(104,222,'連電子一起載',{z:15,c:SO,o:a})+T(296,196,'沒有電子',{z:15,c:SO,o:b})+T(296,220,'多了便變酸',{z:17,c:TR,o:b})
+ +T(200,262,'一個運送能量，一個決定酸鹼',{z:19,o:k(p,.78,.9)})+T(200,286,'前幾章為方便理解，把兩者畫成同一粒',{z:14,c:SO,o:k(p,.82,.94)})},
+p=>{const g1=k(p,.06,.22),b1=k(p,.28,.44),g2=k(p,.52,.68),b2=k(p,.74,.92),two=p>.48,car=(x,y,ld,dir)=>truck(x,y,0,dir)+(ld?ball(x-14*dir,y-17,13,'N','H',1,15)+ball(x-30*dir,y-26,8,'B','e⁻',1,9)+ball(x+3*dir,y-27,8,'B','e⁻',1,9):''),g=two?g2:g1,b=two?b2:b1,un=b>.01||p>=.92,end=p>=.95,x=L(L(138,248,g),138,b);
+ return plant(10,84,84,122,'r')+gear(42,136,16,p*18,'R')+gear(68,154,11,-p*26+.3,'R',8)+T(52,72,'糖酵解',{c:TR,z:17})+R(94,146,24,8,4,u('gK'))+road(112,300,96)+road(112,300,216)+S('M114 100V218',LNK,7)+glow(344,78,60,'b',k(p,.22,.28)*(1-k(p,.36,.44)))+mito(344,74,.7,p*6)+T(344,122,'粒線體門口',{c:TB,z:16})
+ +G(344,186,1,glow(0,0,54,'r',k(p,.68,.74)*(1-k(p,.84,.92)))+mol(0,0,3,1.15))+T(344,226,p>.7?'乳酸':'丙酮酸',{c:TR,z:17})
+ +(end?car(170,80,0,-1)+car(250,200,1,1):car(x,two?200:80,!un,un?-1:1))+T(200,48,'出路一：有氧跟得上',{c:TB,z:17,o:k(p,.04,.12)})+T(200,152,'出路二：需求太大',{c:TR,z:17,o:k(p,.5,.58)})
+ +T(200,264,un?'卸了貨，NAD⁺ 空車回來再載':'NADH 載氫離開',{z:19})+T(200,287,'NADH 不能直接穿過內膜，要在門口轉交',{z:14,c:SO})},
+p=>{const e=[[56,'乙酰輔酶 A','入粒線體，走有氧','B',TB],[138,'乳酸','接走氫，可以變回來','R',TR],[220,'丙氨酸','經血液送到肝臟','N',INK]],i=Math.min(2,Math.floor(p/.31)),t=k(p/.31-i,.1,.75);
+ return arrow(14,138,58,138,k(p,.01,.08),TR)+T(36,118,'拆糖',{z:15,c:TR})+glow(104,134,62,'r',.55)+mol(104,138,3,1.35)+T(104,184,'丙酮酸',{z:20})+T(104,208,'3 個碳',{z:14,c:SO})
+ +e.map((d,j)=>{const o=k(p,.03+j*.31,.12+j*.31),v=k(p,.2+j*.31,.27+j*.31);return S(`M146 138C184 138 176 ${d[0]} 214 ${d[0]}`,[AB,AR,SO][j],6,L(.15,.9,o))+R(218,d[0]-34,170,68,18,u('shell'),L(.5,1,v),`stroke="${v>.5?[AB,AR,SO][j]:ED}" stroke-width="2"`)+T(303,d[0]-3,d[1],{z:19,c:d[4],o:L(.4,1,v)})+T(303,d[0]+20,d[2],{z:14,c:SO,o:v})}).join('')
+ +(p<.93&&t>0&&t<1?ball(L(150,214,t),L(138,e[i][0],k(t,.1,.9)),10,e[i][3]):'')+S('M172 126L159 138L172 150',AR,4,k(p,.55,.62))+T(200,282,'糖酵解的終點，也是有氧的入口',{z:19,o:k(p,.86,.96)})},
+p=>{const a=k(p,.05,.3),b=k(p,.36,.6),c=k(p,.66,.86),P=(d,col,o)=>S(d,'var(--ln)',14)+S(d,col,4,o),go=(x1,y1,x2,y2,cy,n,v)=>arr(3,i=>{const t=(p*5+i/3)%1,m=1-t;return ball(m*m*x1+2*m*t*((x1+x2)/2)+t*t*x2,m*m*y1+2*m*t*cy+t*t*y2,11,'R','乳',v*sin(t*PI),12)});
+ return P('M118 116Q206 60 292 84',AR,b)+P('M118 156Q206 226 292 206',AR,c)+muscle(70,136,.92,.5+.5*sin(p*40)*(p<1),a*.4)+T(70,190,'工作中的肌肉',{z:15.5})+T(70,212,'放出乳酸',{z:16,c:TR,o:a})
+ +go(118,116,292,84,54,3,Math.min(1,b*2))+go(118,156,292,206,232,3,Math.min(1,c*2))
+ +G(332,74,1+.05*sin(p*44)*(p<1),shd(0,36,26)+F('M0 34C-34 12 -38 -10 -26 -22C-14 -32 -2 -24 0 -14C2 -24 14 -32 26 -22C38 -10 34 12 0 34Z',u('gMu'))+E(-14,-14,7,5,'#fff',.35))+T(332,128,'心臟、其他肌肉',{z:15.5})+T(332,149,'變回丙酮酸再燒',{z:15,c:TB,o:b})
+ +G(332,200,1,shd(0,24,36)+F('M-42 0C-42 -24 -8 -26 20 -22C44 -20 48 -8 36 2C22 14 6 8 -6 20C-22 32 -42 20 -42 0Z',u('gMu')))+T(332,246,'肝臟：重新造糖',{z:15.5,o:L(.4,1,c)})+T(200,284,'不是廢料，是可以運走的燃料',{z:20,o:k(p,.86,.96)})},
+p=>{const i=Math.min(2,Math.floor(p/.31)),q=p>=.93?1:p/.31-i,out=k(q,.06,.34),bk1=k(q,.56,.86),X=[70,200,330][i],f=bk1>.98||out<.02,px=L(L(246,X,out),246,bk1),py=L(L(56,168,out),56,bk1);
+ return T(76,48,f?'ATP':'ADP',{z:24,c:f?TY:INK})+T(76,72,f?'三格':'兩格',{z:15,c:SO})+bat(146,28,1.15,1,1,f?1:0)+[70,200,330].map((x,j)=>R(x-58,140,116,106,18,u('shell'),1,`stroke="${j==i&&p<.93?[AY,AR,AB][j]:ED}" stroke-width="2"`)).join('')
+ +dock(70,196,i>0||p>=.93?.0:1-bk1,1)+gear(190,204,15,p*24,'R')+gear(214,210,10,-p*36+.25,'R',8)+mito(330,206,.44,p*8)+T(70,239,'磷酸肌酸',{z:15,c:TY})+T(200,239,'糖酵解',{z:15,c:TR})+T(330,239,'有氧',{z:15,c:TB})
+ +(f?'':glow(px,py,28,'y',.7)+ball(px,py,14,'Y','P',1,16))+T(200,124,p>=.93?'三條路，都是把磷酸接回去':['底座自帶磷酸，直接交出','游離的磷酸，經糖的碎片接回','游離的磷酸，由 ATP 合酶接回'][i],{z:17})+T(200,280,'能量用掉了，磷酸仍在循環',{z:19,o:k(p,.86,.96)})},
+p=>{const M=[['ATP',1,1,1],['磷酸',1,1,1],['H⁺',1,1,1],['NAD⁺ / NADH',0,1,1],['丙酮酸',0,1,1],['乳酸',0,1,1],['肌酸',1,0,1],['氧',0,0,1]],X=[196,268,340];
+ return X.map((x,j)=>T(x,28,['磷酸原','糖酵解','有氧'][j],{z:17,c:[TY,TR,TB][j]})).join('')+M.map((m,i)=>{const y=53+i*28,v=k(p,.04+i*.095,.16+i*.095),on=X.filter((x,j)=>m[j+1]);return R(16,y-13,368,26,9,'var(--slot)',i%2?.3:.65)+T(28,y+5.500,m[0],{a:'start',z:16.5})+S(`M${on[0]} ${y}H${f2(L(on[0],on[on.length-1],v))}`,SO,3,v*.5)+X.map((x,j)=>m[j+1]?C(x,y,9*v,u(['sY','sR','sB'][j])):C(x,y,2.5,SO,.45)).join('')}).join('')+T(200,290,'愈多圓點，代表它串連愈多系統',{z:15.5,c:SO})}],
 intro:[
 p=>{const q=cl((p-.03)/.93),t=q<=0?0:Math.min(900,5*Math.pow(180,q)-5*(1-q)),a=L(1,.16,k(q,.02,.5)),b=q<.5?L(.4,1,k(q,.02,.4)):L(1,.3,k(q,.5,.95)),c=L(.16,1,k(q,.1,.75)),lab=t<60?Math.floor(t)+' 秒':Math.floor(t/60)+' 分 '+String(Math.floor(t%60)).padStart(2,'0')+' 秒',o=v=>L(.36,1,v),sp=p*46;
  return arr(5,i=>{const f=((sp*.09+i/5)%1);return R(118-f*110,26+i*17,20+i%3*8,2.4,1.2,'var(--ln)',sin(f*PI)*(p<1?1:0))})+runner(92,62,sp,.95)+R(18,105,364,3,1.5,'var(--ln)')+arr(9,i=>{const f=((sp*.16+i/9)%1);return R(378-f*358,109,14,2,1,SO,sin(f*PI)*.6)})+T(256,80,lab,{z:42})
@@ -130,6 +162,26 @@ const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(!seen){if(rid)
 ctx.onAuto(()=>ctx.auto()?autoRun():stop());ui();
 el.querySelectorAll('[data-ic]').forEach(s=>s.innerHTML={cy:dock(0,12,1,1.75),cr:gear(-15,-4,27,0,'R')+gear(28,13,18,.25,'R',8),cb:mito(0,0,.9)}[s.dataset.ic]);
 return()=>{cancelAnimationFrame(rid);ro.disconnect();io.disconnect()};
+}
+
+// ===== 分子查閱：揀一個分子，看它在三個系統的角色 =====
+const WHO=[
+['ATP','肌肉直接使用的電池。三個系統的目的都是把它充滿。','由 ADP 一步充回。','先投入，後賺回。一個葡萄糖淨得 2 個。','大部分在這裡造出。'],
+['磷酸','ATP 的第三格。用掉之後不會消失，會再次接回去。','由磷酸肌酸直接交給 ADP。','游離的磷酸接到糖的碎片，再轉給 ADP。','ATP 合酶把游離的磷酸接上 ADP。'],
+['H⁺','游離的氫離子。數量決定酸鹼，流動可以發電。','充電時用掉一個，所以起步時肌肉短暫偏鹼。','需求太大、清不及時便積聚，肌肉變酸。','被泵到內膜外側，流回來時推動 ATP 合酶。'],
+['NAD⁺ / NADH','載氫車。NAD⁺ 是空車，NADH 已載上氫和電子。','','拆糖時載走氫和電子。沒有空車，流水線便停。','在粒線體內再載更多，送到電子傳遞鏈。'],
+['丙酮酸','葡萄糖拆開後的 3 個碳骨架，兩個系統的交接點。','','流水線的終點產物。','進入粒線體，變成乙酰輔酶 A。'],
+['乳酸','丙酮酸接走氫之後的樣子，可以變回丙酮酸。','','生成時放出 NAD⁺ 空車，讓拆糖繼續。','變回丙酮酸再燒，可在同一塊或另一塊肌肉、心臟。'],
+['肌酸','空底座。接上磷酸便是磷酸肌酸。','交出磷酸後留下的空底座。','','在粒線體旁重新接上磷酸，把電帶到用電的位置。'],
+['乙酰輔酶 A','兩個碳的燃料塊。糖和脂肪在這裡匯合。','','','進入三羧酸循環，碳變成二氧化碳。'],
+['氧','只在最後一步出場，但沒有它，整條有氧路線會停。','','','接收電子和氫，變成水。']];
+function who(el){
+const pick=el.querySelector('#who-pick'),out=el.querySelector('#who-out');
+pick.innerHTML=WHO.map((w,i)=>`<button type="button" data-i="${i}">${w[0]}</button>`).join('');
+const show=i=>{const w=WHO[i],n=w.slice(2).filter(Boolean).length;
+ out.innerHTML=`<p class="lead">${w[1]}<b>參與 ${n} 個系統。</b></p><div class="cols">${['磷酸原','糖酵解','有氧'].map((t,j)=>`<div class="${w[j+2]?['cy','cr','cb'][j]:'off'}"><h3>${t}</h3><p>${w[j+2]||'不直接參與'}</p></div>`).join('')}</div>`;
+ pick.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});show(2);
 }
 
 Notes.topic({
@@ -317,6 +369,45 @@ chapters:[
    '相符','y','屬教科書知識，沒有逐項附來源。'],
   ['有氧氧化要走上百步，才能生產 ATP。',
    '未能核實','q','步驟確實比另外兩個系統多，但未找到「上百步」的來源。']],
+ bridge:'三個系統都看過了。有沒有發覺，有幾個名字反覆出現？'},
+
+{id:'shared',nav:'分子',chip:'慢鏡重播',h2:['換個角度，','跟着分子走'],
+ lead:'之前逐個系統看，這次跟着分子走。三個系統不是三間獨立的工廠，而是共用同一批演員：氫、NAD、丙酮酸、磷酸，在不同場景有不同戲份。',
+ scenes:[
+  {h:'H⁺：三個系統都遇上它',name:'氫離子的三種遭遇',tag:'f',sec:10,
+   text:'磷酸肌酸充電時會用掉 H⁺，所以剛開始運動，肌肉短暫偏鹼（Yoshida 與 Watari，1993）。需求太大時 H⁺ 積聚；有氧跟得上，粒線體會用掉它（Robergs 等，2004）。',
+   art:ART.shared[0]},
+  {h:'等等，「氫」其實有兩種',name:'車上的氫與 H⁺',tag:'v',sec:8,
+   text:'NADH 載的氫連着電子，是能量的來源。游離的 H⁺ 沒有電子，數量決定酸鹼。兩者有關連，但不是同一樣東西。',
+   art:ART.shared[1]},
+  {h:'NAD：來回兩個系統的車',name:'NAD 的兩條出路',tag:'v',sec:11,
+   text:'空車 NAD⁺ 在糖酵解載氫，變成 NADH。有氧跟得上，便到粒線體門口卸貨；跟不上，便卸給丙酮酸。兩條路的目的一樣：讓空車回來。',
+   art:ART.shared[2]},
+  {h:'丙酮酸：站在十字路口',name:'丙酮酸的去向',tag:'v',sec:9,
+   text:'它是糖酵解的終點，也是有氧的入口。可以變成乙酰輔酶 A、乳酸，或接上氨基變成丙氨酸。',
+   art:ART.shared[3]},
+  {h:'乳酸：把燃料送到別處',name:'乳酸穿梭',tag:'f',sec:9,
+   text:'即使氧氣充足，身體也持續產生乳酸。它可以運到其他細胞作燃料，也是肝臟造糖的主要原料（Brooks，2018）。',
+   alt:['c','乳酸是缺氧時的廢物。'],
+   art:ART.shared[4]},
+  {h:'磷酸：用完又接回去',name:'磷酸循環',tag:'v',sec:10,
+   text:'ATP 用掉的第三格就是磷酸。三個系統的分別，在於用甚麼方法把它接回去。',
+   art:ART.shared[5]},
+  {h:'一張圖，看誰串連最多',name:'分子與系統對照',tag:'v',sec:8,
+   text:'ATP、磷酸和 H⁺ 貫穿三個系統。NAD、丙酮酸和乳酸連接糖酵解與有氧。肌酸則連接磷酸原與有氧。',
+   art:ART.shared[6]}],
+ html:`<div class="who"><h3>揀一個分子，看它的戲份</h3><div class="pick" id="who-pick"></div><div id="who-out" aria-live="polite"></div></div>`,
+ mount:who,
+ note:'嚴格來說，這些是分子和離子，不是化學元素。沒有註明文獻的代謝步驟屬教科書知識，沒有逐項附來源。圖中只列直接參與的主要角色，間接調節作用沒有列出。',
+ claims:[
+  ['一開始用力，肌肉就立即變酸。',
+   '不符','x','6 名男性的量度顯示，起步時肌肉先短暫偏鹼，推斷與磷酸肌酸分解時吸收 H⁺ 有關；磷酸肌酸跌至運動前約 40–50% 時，酸鹼值才開始下降（Yoshida 與 Watari，1993）。'],
+  ['乳酸是缺氧時的廢物。',
+   '不符','x','乳酸在有氧狀態下也持續生成，是重要的能量來源、造糖原料和訊號分子（Brooks，2018）。'],
+  ['NADH 載的氫，就是令肌肉變酸的氫。',
+   '過於簡化','m','NADH 載的是連電子的氫，酸鹼則由游離 H⁺ 決定。屬教科書知識。至於 H⁺ 主要從哪個反應放出，學界仍有爭論（Robergs 等，2004；Lindinger 等，2005）。'],
+  ['補充 NMN 或 NR，提高 NAD，運動表現就會提升。',
+   '結果分歧','m','2026 年一項網絡統合分析（27 項研究）指 NMN 或有助耐力，力量則沒有改變（Gao 等）。同年一項系統性回顧指，人體的功能結果不一，很多沒有效果（Gallagher 與 Emmanuel）。較早一項回顧（10 項研究，平均 58 歲）的改善亦未達顯著（Wen 等，2024）。']],
  bridge:'衝線了。由頭到尾，三個系統都沒有停過，只是主角一直在換。'},
 
 {id:'compare',nav:'回看',chip:'衝線',h2:['速度愈快，','撐得愈短'],
@@ -346,7 +437,8 @@ quiz:{h2:['跑完了，','考考自己'],items:[
  ['30 秒全力衝刺，有氧系統約佔多少能量？',['0%','25%','60%'],1,'三個系統由一開始就同時運作。'],
  ['做 3 下極重深蹲後，為何要休息較久？',['等乳酸完全消失','等磷酸肌酸回復','等脂肪開始燃燒'],1,'30 秒衝刺後休息 1.5 分鐘，磷酸肌酸也只回復到約 65%。'],
  ['β-丙氨酸的主要作用是？',['直接提供 ATP','增加磷酸肌酸','提高肌肽以緩衝氫離子'],2,'它延遲疲勞，但本身不是能量來源。'],
- ['丙酮酸在氧氣足夠時會去哪裡？',['粒線體','皮膚','全部變成乳酸'],0,'進入粒線體後，可以產生更多 ATP。']]},
+ ['丙酮酸在氧氣足夠時會去哪裡？',['粒線體','皮膚','全部變成乳酸'],0,'進入粒線體後，可以產生更多 ATP。'],
+ ['以下哪一種，在三個系統都會出現？',['乳酸','氧','H⁺'],2,'磷酸原用掉它，糖酵解需求太大時積聚，有氧靠它流動來發電。']]},
 
 footer:`
 <h2>這份筆記的依據</h2>
@@ -359,7 +451,11 @@ footer:`
 <li>ISSN 肌酸立場文件：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2048496">2007</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/28615996/">2017</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4501114/">ISSN β-丙氨酸立場文件，2015</a></li>
 <li>疲勞成因：<a href="https://pubmed.ncbi.nlm.nih.gov/11821531/">Westerblad 等，2002</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6656370">Sundberg 與 Fitts，2019</a></li>
-<li><a href="https://pubmed.ncbi.nlm.nih.gov/15308499/">Robergs 等，2004</a>：運動時變酸的生化過程</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/15308499/">Robergs 等，2004</a>：運動時變酸的生化過程；不同意見見 <a href="https://pubmed.ncbi.nlm.nih.gov/16105823/">Lindinger 等，2005</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/8354247/">Yoshida 與 Watari，1993</a>：運動開始時的肌肉酸鹼變化</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/29617642/">Brooks，2018</a>：乳酸穿梭</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/21448658/">Wallimann 等，2011</a>：肌酸連接粒線體與用電位置</li>
+<li>NAD 補充品：<a href="https://pubmed.ncbi.nlm.nih.gov/42774067/">Gao 等，2026</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/41655607/">Gallagher 與 Emmanuel，2026</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/39221308/">Wen 等，2024</a></li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/12617692/">Cheung 等，2003</a>：延遲性肌肉酸痛</li>
 <li>組間休息：<a href="https://pubmed.ncbi.nlm.nih.gov/26605807/">Schoenfeld 等，2016</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Singer 等，2024</a></li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/11219498/">Tomlin 與 Wenger，2001</a>：有氧體能與恢復</li>
