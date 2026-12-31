@@ -32,7 +32,7 @@ const want=()=>{if(still.matches)return false;try{return localStorage.getItem('a
 const ICO={play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',again:'<path d="M12 5a7 7 0 1 0 7 7h-2.4A4.6 4.6 0 1 1 12 7.4V11l5-4.4L12 2z"/>'};
 let VW=[],live=null,last=0,auto=want(),links=[],navIn=null,prog=null,cur='',onAuto=[],undo=[];
 // 自動播放時：播完停留 HOLD 秒，用 FADE 秒淡出，再由頭播放並淡入
-const HOLD=2.5,FADE=1.1,IN=.4;
+const HOLD=1.5,FADE=1.1,IN=.4;
 function player(el,S,id,lb,intro){
  const v={id,el,i:-1,p:0,on:false,end:0,dim:1};
  el.innerHTML=`<div class="pin"><div class="stage"><svg viewBox="0 0 400 300" role="img"></svg><div class="bar"><button type="button" class="go" id="${id}-play"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button><input type="range" id="${id}-seek" min="0" max="1000" value="0">${intro?'':'<span class="n"></span>'}</div></div></div>`+(intro?'':`<ol class="steps">${S.map((s,i)=>`<li id="${id}-${i+1}"><div><em class="${s.tag}">${lb[s.tag]}</em><h3>${s.h}</h3><p>${s.text}</p>${s.alt?`<p class="alt2"><em class="${s.alt[0]}">${lb[s.alt[0]]}</em> ${s.alt[1]}</p>`:''}</div></li>`).join('')}</ol>`);
