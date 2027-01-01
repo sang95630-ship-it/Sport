@@ -60,27 +60,29 @@ p=>{const D=[0,.9,-.4,1.1,.2,-.6,.5,-.3,.8,-.7,.3,1,-.5,0,.6,-.8,.4,.7,-.4,.2,-.
 function ringed(x,y,o){return o<.01?'':C(x,y,9,u('gY'),o,`stroke="${INK}" stroke-width="2.4"`)}
 
 // ===== 計算器 =====
+// 重訓日盡量不相連；帶氧日由所有組合中挑選：先留休息日，再避免同日重疊，最後避免連續
+const LIFT=[[],[0],[0,3],[0,2,4],[0,1,3,4],[0,1,2,3,4],[0,1,2,3,4,5]];
+function place(c,l){const A=LIFT[l];let best=null,min=1e9;for(let m=0;m<128;m++){const d=[0,1,2,3,4,5,6].filter(i=>m>>i&1);if(d.length!==c)continue;const all=new Set([...A,...d]).size,v=(all>6?100:0)+d.filter(i=>A.includes(i)).length*10+d.filter(i=>d.includes((i+1)%7)).length*2+(m>>6&1);if(v<min){min=v;best=d}}return[best,A]}
 function calc(el){
 const q=s=>el.querySelector(s),f=q('#fl-form'),out=q('#fl-out');
 const r5=n=>Math.round(n/5)*5;
 const draw=()=>{
- const male=q('#fl-sex').value==='m',age=+q('#fl-age').value,cm=+q('#fl-cm').value,kg=+q('#fl-kg').value,d=+q('#fl-d').value,m=+q('#fl-m').value,sp=SP.find(x=>x[0]===q('#fl-sp').value),goal=+q('#fl-goal').value;
- if(!(age>=19&&age<=78)||!(cm>=130&&cm<=220)||!(kg>=35&&kg<=250)||!(m>=10&&m<=120)){out.innerHTML='<p>請輸入年齡（19–78 歲）、身高（130–220 cm）、體重（35–250 kg）和每次時間（10–120 分鐘）。</p>';return}
+ const male=q('#fl-sex').value==='m',age=+q('#fl-age').value,cm=+q('#fl-cm').value,kg=+q('#fl-kg').value,cd=+q('#fl-cd').value,cm1=+q('#fl-cm1').value,ld=+q('#fl-ld').value,lm=+q('#fl-lm').value,sp=SP.find(x=>x[0]===q('#fl-sp').value),goal=+q('#fl-goal').value;
+ if(!(age>=19&&age<=78)||!(cm>=130&&cm<=220)||!(kg>=35&&kg<=250)||(cd&&!(cm1>=5&&cm1<=180))||(ld&&!(lm>=5&&lm<=180))){out.innerHTML='<p>請輸入年齡（19–78 歲）、身高（130–220 cm）、體重（35–250 kg）和每次時間（5–180 分鐘）。</p>';return}
+ if(!cd&&!ld){out.innerHTML='<p>請最少選擇一日帶氧或重訓。</p>';return}
  const bmi=kg/(cm/100)**2,ree=10*kg+6.25*cm-5*age+(male?5:-161);
  if(bmi<18.5){out.innerHTML=`<p class="warn">BMI 為 ${bmi.toFixed(1)}，低於 18.5，屬體重過輕。不建議減重，這裡不提供減脂安排。</p><p>如想改善體能或體重，請先向醫生或註冊營養師查詢。</p>`;return}
- // 重訓兩日，互不相連；日數少就同日混合
- const days=[[2],[1,4],[0,2,4],[0,1,3,5],[0,1,3,4,5],[0,1,2,3,4,5]][d-1],lift=d===1?[2]:d===2?[1,4]:d===3?[0,4]:[0,3];
- const s=d<=3?Math.min(20,Math.max(5,r5(m/2))):Math.min(m,45);
- const plan=days.map(i=>{const a=lift.includes(i)?s:0;return{i,a,c:m-a}});
+ const [cs,ls]=place(cd,ld),plan=WD.map((_,i)=>({i,a:ls.includes(i)?lm:0,c:cs.includes(i)?cm1:0})).filter(x=>x.a||x.c),m=cd?cm1:lm,both=plan.filter(x=>x.a&&x.c).length;
  const car=plan.reduce((t,x)=>t+x.c,0),str=plan.reduce((t,x)=>t+x.a,0),hard=sp[2]>=6,eq=car*(hard?2:1),kcal=net(sp[2],kg,car)+net(RT,kg,str),gap=goal-eq;
  const cards=WD.map((w,i)=>{const x=plan.find(z=>z.i===i);return`<li${x?'':' class="off"'}><b>${w}</b>${x?(x.a?`<span class="cb">重訓 ${x.a} 分</span>`:'')+(x.c?`<span class="cy">${sp[1]} ${x.c} 分</span>`:''):'<span>休息</span>'}</li>`}).join('');
  const extra=Math.ceil(gap/7/5)*5,loss=car<=150?car/150*2.79:2.79+Math.min(150,car-150)/150*1.4;
  const list=[...SP.map(x=>[x[1],x[3],x[2]]),['重訓','8–15 下，多個動作',RT]].sort((a,b)=>b[2]-a[2]),top=net(list[0][2],kg,m);
  out.innerHTML=`<p>一星期額外消耗約</p><b>${nf(kcal)} kcal</b><p>帶氧 ${car} 分鐘、重訓 ${str} 分鐘。平均計，約為每日靜止消耗（${nf(ree)} kcal）的 ${(kcal/7/ree*100).toFixed(0)}%。</p>
  <ol class="wk">${cards}</ol>
- <p>${gap<=0?`帶氧折合 <strong>${eq} 分鐘</strong>中等強度，已達到 ${goal} 分鐘的目標。`:`帶氧折合 <strong>${eq} 分鐘</strong>中等強度，距離 ${goal} 分鐘尚欠 <strong>${gap} 分鐘</strong>。可以每日多快步行約 ${extra} 分鐘，不用一次補足。`}${hard?'這項運動屬劇烈強度，1 分鐘當 2 分鐘計。':''}</p>
- ${d===1?'<p class="warn">每星期只有一日，未達到世衞建議的兩日肌力訓練。可以加一日在家做深蹲、掌上壓。</p>':''}
- ${bmi>=25&&car>=55?`<p>參考：試驗中過重或肥胖的成人，每星期做 ${Math.min(car,300)} 分鐘帶氧，體重平均比沒有做的人少約 ${loss.toFixed(1)} kg。這是群組平均，不是你的預測。</p>`:bmi<25?`<p>你的 BMI 為 ${bmi.toFixed(1)}。減重幅度的試驗對象是過重或肥胖的成人，所以這裡不顯示預計減幅。</p>`:''}
+ <p>${gap<=0?`帶氧折合 <strong>${eq} 分鐘</strong>中等強度，已達到 ${goal} 分鐘的目標。`:`帶氧折合 <strong>${eq} 分鐘</strong>中等強度，距離 ${goal} 分鐘尚欠 <strong>${gap} 分鐘</strong>。${cd?`可以每次帶氧加約 ${Math.ceil(gap/(hard?2:1)/cd/5)*5} 分鐘，或`:'可以'}每日多快步行約 ${extra} 分鐘。`}${hard&&car?'這項運動屬劇烈強度，1 分鐘當 2 分鐘計。':''}</p>
+ <p>${ld>=2?`重訓每星期 <strong>${ld} 日</strong>，已達到世衞建議的最少 2 日。`:`重訓每星期 <strong>${ld} 日</strong>，未達到世衞建議的最少 2 日。可以加 ${2-ld} 日在家做深蹲、掌上壓。`}</p>
+ ${both?`<p>有 ${both} 日同時做重訓和帶氧。同日或分日做，體重和體脂率的結果相若。</p>`:''}${plan.length>6?'<p class="warn">這個安排沒有休息日。可以減少一日，或把其中一日改為輕鬆步行。</p>':''}
+ ${bmi>=25&&car>=55?`<p>參考：試驗中過重或肥胖的成人，每星期做 ${Math.min(car,300)} 分鐘${car>300?'（資料上限）':''}帶氧，體重平均比沒有做的人少約 ${loss.toFixed(1)} kg。這是群組平均，不是你的預測。</p>`:bmi<25?`<p>你的 BMI 為 ${bmi.toFixed(1)}。減重幅度的試驗對象是過重或肥胖的成人，所以這裡不顯示預計減幅。</p>`:''}
  <p>蛋白質：每日約 <strong class="cb">${nf(kg*1.2)}–${nf(kg*1.6)} g</strong>（1.2–1.6 g/kg）。</p>
  ${age>=60?'<p class="warn">運動消耗的數據取自 19–59 歲人士，60 歲或以上的誤差會較大。</p>':''}
  <h3>同樣 ${m} 分鐘，你做哪一種用得最多？</h3><ul class="rk">${list.map(x=>`<li><span>${x[0]}<small>${x[1]}</small></span><i><i style="width:${(net(x[2],kg,m)/top*100).toFixed(1)}%"${x[0]==='重訓'?' class="s"':''}></i></i><b>${nf(net(x[2],kg,m))}</b></li>`).join('')}</ul><p class="src">單位為 kcal，已扣除靜止時本來會用的能量。</p>`;
@@ -185,8 +187,8 @@ chapters:[
 #fat-loss-plan .rk small{display:block;font-size:13px;line-height:1.3;color:var(--soft)}#fat-loss-plan .rk b{font-size:16px;text-align:right}
 #fat-loss-plan .rk i{display:block;height:14px;border-radius:7px;background:var(--fill)}#fat-loss-plan .rk i i{background:var(--ay)}#fat-loss-plan .rk i .s{background:var(--ab)}
 @media(max-width:700px){#fat-loss-plan .wk{grid-template-columns:1fr}#fat-loss-plan .wk li{min-height:0;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:10px 14px}#fat-loss-plan .wk b{margin:0;width:1.4em}}</style>
-<div class="calc"><form id="fl-form"><label>性別（公式用）<select id="fl-sex">${opt([['m','男'],['f','女']],'m')}</select></label><label>年齡<input id="fl-age" type="number" inputmode="numeric" min="19" max="78" value="35"></label><label>身高（cm）<input id="fl-cm" type="number" inputmode="decimal" min="130" max="220" value="170"></label><label>體重（kg）<input id="fl-kg" type="number" inputmode="decimal" min="35" max="250" value="75"></label><label>每星期可運動日數<select id="fl-d">${opt([1,2,3,4,5,6].map(x=>[x,x+' 日']),4)}</select></label><label>每次時間（分鐘）<input id="fl-m" type="number" inputmode="numeric" min="10" max="120" step="5" value="45"></label><label>喜歡的帶氧運動<select id="fl-sp">${opt(SP,'walk')}</select></label><label>每星期目標<select id="fl-goal">${opt([[150,'150 分鐘：起步'],[300,'300 分鐘：進階']],150)}</select></label></form><output id="fl-out" for="fl-sex fl-age fl-cm fl-kg fl-d fl-m fl-sp fl-goal" aria-live="polite"></output></div>
-<p class="src">額外消耗 ＝（MET − 1）× 體重 × 小時，MET 取自 2024 Adult Compendium。靜止消耗用 Mifflin 公式（1990）。日程的排法為自行編排：依據世衞建議，每星期安排兩日重訓，並最少留一日休息；日數少時，把重訓和帶氧放在同一日。結果只供學習參考，不是醫療建議，孕婦及 19 歲以下人士不適用。</p>
+<div class="calc"><form id="fl-form"><label>性別（公式用）<select id="fl-sex">${opt([['m','男'],['f','女']],'m')}</select></label><label>年齡<input id="fl-age" type="number" inputmode="numeric" min="19" max="78" value="35"></label><label>身高（cm）<input id="fl-cm" type="number" inputmode="decimal" min="130" max="220" value="170"></label><label>體重（kg）<input id="fl-kg" type="number" inputmode="decimal" min="35" max="250" value="75"></label><label>帶氧：每星期日數<select id="fl-cd">${opt([0,1,2,3,4,5,6,7].map(x=>[x,x+' 日']),3)}</select></label><label>帶氧：每次分鐘<input id="fl-cm1" type="number" inputmode="numeric" min="5" max="180" step="5" value="40"></label><label>重訓：每星期日數<select id="fl-ld">${opt([0,1,2,3,4,5,6].map(x=>[x,x+' 日']),2)}</select></label><label>重訓：每次分鐘<input id="fl-lm" type="number" inputmode="numeric" min="5" max="180" step="5" value="45"></label><label>喜歡的帶氧運動<select id="fl-sp">${opt(SP,'walk')}</select></label><label>帶氧目標（每星期）<select id="fl-goal">${opt([[150,'150 分鐘：起步'],[300,'300 分鐘：進階']],150)}</select></label></form><output id="fl-out" for="fl-sex fl-age fl-cm fl-kg fl-cd fl-cm1 fl-ld fl-lm fl-sp fl-goal" aria-live="polite"></output></div>
+<p class="src">額外消耗 ＝（MET − 1）× 體重 × 小時，MET 取自 2024 Adult Compendium。靜止消耗用 Mifflin 公式（1990）。日程的排法為自行編排：先留休息日，再盡量把重訓和帶氧分開，並避免連續多日做同一種。結果只供學習參考，不是醫療建議，孕婦及 19 歲以下人士不適用。</p>
 <div class="cols">${ic('cy',runner(0,2,1.2,1))}<h3>帶氧</h3><dl><dt>起步</dt><dd>每星期 150 分鐘中等強度</dd><dt>進階</dt><dd>逐步加至 300 分鐘</dd><dt>種類</dt><dd>揀做得長久的一種</dd></dl></div>
 ${ic('cb',dumb(0,0,1.15,'B',-14))}<h3>重訓</h3><dl><dt>次數</dt><dd>每星期最少 2 日</dd><dt>作用</dt><dd>減體脂，並保住去脂體重</dd><dt>蛋白質</dt><dd>每日 1.2–1.6 g/kg，配合重訓可至 2.2 g/kg</dd></dl></div>
 ${ic('cr',G(0,0,1.1,C(0,0,34,u('sR'))+S('M-15 0H15','#fff',8)))}<h3>會打折</h3><dl><dt>補償</dt><dd>減幅可比預計少 55–64%</dd><dt>器材讀數</dt><dd>只是估算，不宜照數食回</dd><dt>極端節食</dt><dd>長期沒有優勢</dd></dl></div></div>
